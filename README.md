@@ -371,3 +371,29 @@ helm install my-NoteDiscovery NoteDiscovery/NoteDiscovery \
 See [values.yaml](helm/NoteDiscovery/values.yaml) for all configuration options.
 ### Ingress
 Comes with optional Ingress + TLS via cert-manager.
+
+
+## Pagination
+
+All list endpoints support cursor-based pagination.
+
+### Request
+```http
+GET /api/v1/items?limit=20&cursor=eyJpZCI6IjQyIn0
+```
+
+### Response
+```json
+{
+  "items": [...],
+  "nextCursor": "eyJpZCI6IjYyIn0",
+  "hasMore": true
+}
+```
+
+### Rules
+- `limit`: 1–100, default 20
+- `cursor`: opaque string — do not parse
+- Iterate while `hasMore: true`, passing `nextCursor` as next request's `cursor`
+
+Offset pagination is **deprecated** — use cursor.
